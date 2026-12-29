@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Estimation of obesity levels</title>
+<meta name="claude:search" content="Interactive animated slide deck, 16 slides, for an ISP560 machine learning project on estimating obesity levels from eating habits and physical condition. Solid 3D objects assemble on every slide: a mannequin, a heart, data stacks, a neural network and 3D charts, in four switchable looks (solid, glass, metal, wireframe). Move with arrows, swipe or the bottom bar; click panels, tables, chart bars and matrix cells.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{--u:min(1vw,1.72vh);--b:max(15px,calc(var(--u)*1.55));--s:max(13px,calc(var(--u)*1.08));--h:max(36px,calc(var(--u)*5));--ease:cubic-bezier(.2,.8,.2,1);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#0a1550;color:#f3f7ff;font:500 var(--b)/1.45 'Hanken Grotesk',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;line-height:1.08;margin:0;font-size:var(--h)}
+p,ul{margin:0}b{font-weight:700}button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.n{--fg:#f3f7ff;--dim:#b9c8f2;--line:#ffffff33;--card:#16247099;--solid:#1b2a80;--hot:#ff8a5c;--key:#7fd0ff}
+.b{--fg:#fff;--dim:#dbe4ff;--line:#ffffff4d;--card:#1226a899;--solid:#1429b4;--hot:#ffc15e;--key:#bfe6ff}
+.w{--fg:#0a1550;--dim:#3d4a86;--line:#0a155030;--card:#ffffffd9;--solid:#fff;--hot:#d63f12;--key:#1d3ce0}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}canvas#g{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#say{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);background:#fff;color:#0a1550;font-weight:700;padding:.5em 1.3em;border-radius:99px;opacity:0;transition:.3s;pointer-events:none}#say.on{opacity:1;transform:translate(-50%,0)}
+#deck{position:fixed;inset:0;perspective:1600px;pointer-events:none}
+.slide{position:absolute;inset:0;padding:calc(var(--u)*3.6) calc(var(--u)*5) 84px;color:var(--fg);overflow:hidden auto;display:grid;gap:calc(var(--u)*2) calc(var(--u)*4);visibility:hidden;opacity:0;transform-origin:50% 50%;transition:transform .8s var(--ease),opacity .3s,visibility 0s .8s,filter .6s;scrollbar-width:none;touch-action:pan-y}
+.slide::-webkit-scrollbar{display:none}
+.slide.on{visibility:visible;opacity:1;transform:none!important;filter:none!important;transition:transform .95s var(--ease),opacity .5s .12s,visibility 0s}
+.slide.on>*{pointer-events:auto}.slide.on>.viz,.slide.on>.txt{pointer-events:none}.slide.on .txt>*{pointer-events:auto}
+.slide.aft{transform:translateX(38%) rotateY(-42deg)}.slide.bef{transform:translateX(-38%) rotateY(42deg)}
+.slide.aft[data-t=zoom]{transform:scale(.55);filter:blur(10px)}.slide.bef[data-t=zoom]{transform:scale(1.9);filter:blur(10px)}
+.slide.aft[data-t=rise]{transform:translateY(60%) rotateX(-35deg)}.slide.bef[data-t=rise]{transform:translateY(-60%) rotateX(35deg)}
+.slide.aft[data-t=fly]{transform:translateZ(-900px) rotateZ(-7deg)}.slide.bef[data-t=fly]{transform:translateZ(700px) rotateZ(7deg)}
+.in{opacity:0;transform:translateY(34px)}
+.on .in{opacity:1;transform:none;transition:opacity .6s,transform .9s var(--ease);transition-delay:calc(.25s + var(--i,0)*85ms)}
+.wd{display:inline-block;white-space:nowrap}.ch{display:inline-block;opacity:0;transform:translateY(.7em) rotate(12deg)}
+.on .ch{opacity:1;transform:none;transition:opacity .35s,transform .8s cubic-bezier(.2,1.5,.4,1);transition-delay:calc(.12s + var(--k)*16ms)}
+.two{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-content:center;align-items:center}
+.top{grid-template-rows:auto minmax(0,1fr)}
+.viz{align-self:stretch;min-height:200px}.txt{display:grid;gap:calc(var(--u)*2)}
+.num{color:var(--key);margin-right:.4em}
+ul{padding:0;list-style:none;display:grid;gap:.75em}li{position:relative;padding-left:1.2em}li::before{content:"";position:absolute;left:0;top:.52em;width:.42em;height:.42em;border-radius:50%;background:var(--key)}
+.card{background:var(--card);border-radius:14px;padding:calc(var(--u)*1.2) calc(var(--u)*1.5)}
+table{border-collapse:collapse;width:100%;font-size:var(--s);font-variant-numeric:tabular-nums}td,th{padding:.55em .7em;text-align:left;border-top:1px solid var(--line)}th{font-weight:600;color:var(--dim);border-top:0}
+h3{margin:0;font-size:1.12em;font-weight:700}.sm{font-size:var(--s)}.dim{color:var(--dim)}
+.brand{font-size:var(--s);font-weight:700}
+#nav{position:fixed;inset:auto 0 0;height:64px;display:flex;align-items:center;gap:10px;padding:0 20px;color:var(--fg);transition:color .5s}
+#nav button{min-width:44px;height:44px;border-radius:22px;display:grid;place-items:center}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav>button:hover{background:var(--line)}
+#bar{flex:1;display:flex;gap:4px}#nav #bar button{flex:1;min-width:0;border-radius:4px}#bar button::before{content:"";width:100%;height:4px;border-radius:2px;background:var(--line);transition:.3s}#bar button:hover::before{height:12px}#bar button.d::before{background:var(--key)}#bar button.c::before{background:var(--hot);height:8px}
+#pos{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#map{position:fixed;inset:0;background:#0a1550f2;color:#f3f7ff;padding:28px 24px 40px;overflow:auto;opacity:0;visibility:hidden;transition:.3s}#map.on{opacity:1;visibility:visible}
+#map .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-width:1240px;margin:16px auto 0}#map .g button{min-height:92px;border-radius:12px;padding:14px 16px;font-weight:600;font-size:16px;line-height:1.25;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:transform .3s var(--ease)}#map .g button:hover{transform:translateY(-5px) scale(1.02)}
+#map .g span{font:400 20px Anton,Impact,sans-serif;opacity:.75}#map header{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1240px;margin:auto;font-size:15px}#map header button{min-height:44px;padding:0 18px;border-radius:22px;background:#ffffff24;font-weight:600}
+@media(max-width:820px),(max-aspect-ratio:1/1){
+:root{--b:16.5px;--s:14px;--h:38px;--u:9px}
+.slide{padding:22px 20px 84px;align-content:start!important;gap:18px}
+.two,.top,.dv{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important}
+.viz{height:34vh;min-height:220px;order:-1}#nav{padding:0 8px;gap:2px;background:var(--bar)}#bar{gap:2px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="n">
+<canvas id="c" aria-hidden="true"></canvas><canvas id="g" aria-hidden="true"></canvas><div id="say" role="status"></div>
+<main id="deck">
+
+<style>
+#s1 h1{font-size:max(42px,calc(var(--u)*6.1));line-height:1.1}#s1 .viz{min-height:55vh}#s1.two{grid-template-columns:1.45fr 1fr}
+#s2 .viz{position:absolute;inset:0;order:0;height:auto}
+#s2 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);grid-auto-flow:column;gap:calc(var(--u)*1.6) calc(var(--u)*3);align-self:center;height:76%}
+#s2 ol button{width:100%;height:100%;min-height:76px;display:flex;align-items:center;gap:calc(var(--u)*2);padding:0 calc(var(--u)*2.4);border-radius:18px;background:#1429b4e8;font-size:calc(var(--b)*1.35);font-weight:700;line-height:1.2;transition:background .3s,color .3s,transform .5s var(--ease)}
+#s2 ol span{font:400 calc(var(--h)*1.1)/1 Anton,Impact,sans-serif;color:var(--key);transition:color .3s}
+#s2 ol button:hover{background:#fff;color:#0a1550;transform:translateX(12px)}#s2 ol button:hover span{color:#1d3ce0}
+#s2 li{padding:0}#s2 li::before{display:none}#s3 li{font-size:calc(var(--b)*1.22)}
+@media(max-width:820px),(max-aspect-ratio:1/1){#s1 .viz{min-height:0;height:46vh}#s2 ol{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;height:auto}#s2{align-content:center!important}#s2 ol button{padding:0 20px}}
+</style>
+<section class="slide two n" id="s1" data-t="zoom" aria-label="Title"><div class="txt"><p class="brand in">ISP560</p><h1>Estimation of obesity levels based on eating habits and physical conditions</h1><p class="in" style="--i:9">Adrianna Sofea • Athilah Othman • Nur Hazwani Maisarah • Rihadatun Najla</p></div><div class="viz"></div></section>
+
+<section class="slide b" id="s2" data-t="fly" aria-label="Contents"><div class="viz"></div><ol id="toc"></ol></section>
+
+<section class="slide two w" id="s3" data-t="cube"><div class="txt"><h2><i class="num">01</i>Problem domain</h2><ul><li class="in" style="--i:3">Obesity is a <b>major global health issues</b> that is linked to cardiovascular disease and chronic illness</li><li class="in" style="--i:5">Traditional checks rely on BMI in order to identify the levels of obesity</li><li class="in" style="--i:7"><b>Eating habits</b> and <b>physical condition</b> plays a major role in estimating the obesity levels</li></ul></div><div class="viz"></div></section>
+
+<style>
+#ch{display:grid;gap:10px}#ch button{width:100%;border-radius:14px;background:var(--card);padding:calc(var(--u)*1.1) calc(var(--u)*1.6);transition:background .4s,color .4s}
+#ch button>div{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}#ch ul{overflow:hidden;gap:.4em}#ch ul li:first-child{margin-top:.6em}
+#ch button.a{background:#fff;color:#0a1550;--key:#1d3ce0}#ch button.a>div{grid-template-rows:1fr}
+</style>
+<section class="slide two n" id="s4" data-t="rise"><div class="txt"><h2>Domain-specific challenges</h2><div id="ch" class="in" style="--i:4">
+<button data-step="0"><h3>Limitations of BMI alone</h3><div><ul><li>Traditional obesity classifications rely primary on BMI</li><li>That fails to account body composition, fat distribution, muscle mass, metabolic health, and daily lifestyle factors</li></ul></div></button>
+<button data-step="1"><h3>Risks of Data Leakage</h3><div><ul><li>Since obesity label in the dataset calculates directly from the BMI, it can cause the model to rely on simple math instead of learning from lifestyle habits</li></ul></div></button>
+<button data-step="2"><h3>Regional bias</h3><div><ul><li>Survey comes from 3 countries (Colombia, Peru, Mexico), limiting direct generalization to Malaysia</li></ul></div></button>
+<button data-step="3"><h3>Overlapping class boundaries</h3><div><ul><li>Closely related categories (e.g Obesity I and Obesity II) are hard to distinguish because their lifestyle patterns are similar</li></ul></div></button>
+</div></div><div class="viz"></div></section>
+
+<style>
+#s5.two{grid-template-columns:1.25fr 1fr}#fx{display:grid;gap:4px;margin:0 calc(var(--u)*-1.2)}#fx button{padding:.6em calc(var(--u)*1.2);border-radius:12px;transition:background .4s}#fx button.a{background:var(--solid);box-shadow:0 8px 30px #0a155022}#fx ul{gap:.2em;margin-top:.25em}#fx b{color:var(--key)}
+#s5 .side{display:grid;grid-template-rows:auto minmax(200px,1fr);gap:16px;align-self:stretch}#uci{padding:0;overflow:hidden;transition:transform .25s;line-height:1.35}#uci header{background:#0a5fa8;color:#fff;padding:.8em 1.1em;font-weight:700;font-size:var(--b);line-height:1.25}#uci header small{display:block;font-weight:500;font-size:13px;margin-top:.3em}#uci>div{padding:.8em 1.1em 1em}#uci dl{display:grid;grid-template-columns:1fr 1fr;gap:.55em 1em;margin:.7em 0 0}#uci dt{color:#0a5fa8;font-weight:700}#uci dd{margin:0}
+</style>
+<section class="slide two w" id="s5" data-t="cube"><div class="txt"><h2><i class="num">02</i>About dataset</h2><div id="fx" class="in" style="--i:3">
+<button data-step="0"><b>Source</b> - UC Irvine Machine Learning Repository, donated by Fabio Palechor, Alexis De la Hoz Manotas in 2019</button>
+<button data-step="1"><b>Collection</b> - Data is collected via an anonymous online survey for 30 days.<ul><li><b>485 people</b> completed the survey</li><li><b>77%</b> final data was synthetically generated using Synthetic Minority Over-Sampling Technique (SMOTE) in order to balance the data</li></ul></button>
+<button data-step="2"><b>Instances</b> - 2111 instances. After removing duplicates and outliers, only 1648 instances left</button>
+<button data-step="3"><b>Attributes</b> - 16 attributes</button></div></div>
+<div class="side"><div class="card sm in" id="uci" style="--i:6"><header>Estimation of Obesity Levels Based On Eating Habits and Physical Condition<small>Donated on 8/26/2019</small></header><div>This dataset include data for the estimation of obesity levels in individuals from the countries of Mexico, Peru and Colombia, based on their eating habits and physical condition.<dl><div><dt>Dataset Characteristics</dt><dd>Multivariate</dd></div><div><dt>Subject Area</dt><dd>Health and Medicine</dd></div><div><dt>Associated Tasks</dt><dd>Classification, Regression, Clustering</dd></div><div><dt>Feature Type</dt><dd>Integer</dd></div><div><dt># Instances</dt><dd>2111</dd></div><div><dt># Features</dt><dd>16</dd></div></dl></div></div><div class="viz" style="order:0"></div></div></section>
+
+<style>
+.pp{grid-template-columns:.8fr 1fr 1fr;align-items:center}.pp h2{grid-column:1/-1;align-self:start}.pp .viz{height:100%}
+.ba{display:grid;gap:14px}.ba>button{border-radius:14px;padding:calc(var(--u)*1.1) calc(var(--u)*1.4);background:var(--card);opacity:.62;transition:opacity .4s,background .4s,transform .6s var(--ease)}.ba>button.a{opacity:1;background:var(--solid);transform:scale(1.03)}.ba h3{display:flex;justify-content:space-between;margin-bottom:.4em}.ba dl{display:grid;grid-template-columns:auto 1fr;gap:.15em .9em;margin:0;font-size:var(--s)}.ba dt{color:var(--dim)}.ba dd{margin:0;overflow-wrap:anywhere}.ba table{margin-top:.5em}.ba td,.ba th{padding:.3em .5em .3em 0}.pp li{font-size:calc(var(--b)*1.1)}
+</style>
+<section class="slide top pp n" id="s6" data-t="rise"><h2><i class="num">03</i>Data preprocessing</h2><div class="txt"><p class="in" style="--i:2;font-size:1.4em">1) Apply <b>RemoveDuplicates</b></p><ul><li class="in" style="--i:4">To remove duplicate records</li><li class="in" style="--i:5">Prevent data leakage</li><li class="in" style="--i:6">Number of records dropped from 2111 to 2087</li></ul></div><div class="viz"></div>
+<div class="ba in" style="--i:5"><button data-step="0"><h3>Before</h3><dl><dt>Relation</dt><dd>ObesityDataSet_raw_and_data_sinthetic</dd><dt>Instances</dt><dd><b>2111</b></dd><dt>Attributes</dt><dd>17</dd><dt>Sum of weights</dt><dd>2111</dd></dl></button><button data-step="1"><h3>After</h3><dl><dt>Filter</dt><dd><b>RemoveDuplicates</b></dd><dt>Relation</dt><dd>ObesityDataSet_raw_and_data_sinthetic-weka.filters.unsupervised.instance.Re...</dd><dt>Instances</dt><dd><b data-n="2087">2087</b></dd><dt>Attributes</dt><dd>17</dd><dt>Sum of weights</dt><dd>2087</dd></dl></button></div></section>
+
+<section class="slide top pp n" id="s7" data-t="rise"><h2><i class="num">03</i>Data preprocessing</h2><div class="txt"><p class="in" style="--i:2;font-size:1.4em">2) Apply <b>Interquartile Range</b></p><ul><li class="in" style="--i:4">Check for Extreme Values and Outliers</li><li class="in" style="--i:5">Outliers are removed to reduce noise and corrupted data</li></ul></div><div class="viz"></div>
+<div class="ba in" style="--i:5"><button data-step="0"><h3>Before</h3><dl><dt>Name</dt><dd>Outlier (Nominal)</dd><dt>Missing</dt><dd>0 (0%)</dd><dt>Distinct</dt><dd>2</dd><dt>Unique</dt><dd>0 (0%)</dd></dl><table><tr><th>No.<th>Label<th>Count<th>Weight<tr><td>1<td>no<td>1648<td>1648<tr><td>2<td>yes<td><b>439</b><td>439</table></button><button data-step="1"><h3>After</h3><dl><dt>Name</dt><dd>Outlier (Nominal)</dd><dt>Missing</dt><dd>0 (0%)</dd><dt>Distinct</dt><dd>1</dd><dt>Unique</dt><dd>0 (0%)</dd></dl><table><tr><th>No.<th>Label<th>Count<th>Weight<tr><td>1<td>no<td>1648<td>1648<tr><td>2<td>yes<td><b>0</b><td>0</table></button></div></section>
+
+<section class="slide top pp n" id="s8" data-t="rise"><h2><i class="num">03</i>Data preprocessing</h2><div class="txt"><p class="in" style="--i:2;font-size:1.4em">3) Apply <b>Normalization</b></p><ul><li class="in" style="--i:4">Rescale numeric into a consistent 0-1 range</li><li class="in" style="--i:5">Stops wide-range attributes from dominating gradient updates early in training</li></ul></div><div class="viz"></div>
+<div class="ba in" style="--i:5"><button data-step="0"><h3>Before</h3><dl><dt>Name</dt><dd>Age (Numeric)</dd><dt>Missing</dt><dd>0 (0%)</dd><dt>Distinct</dt><dd>1145</dd><dt>Unique</dt><dd>1115 (68%)</dd></dl><table><tr><th>Minimum<th>Maximum<th>Mean<th>StdDev<tr><td><b>14</b><td><b>44</b><td>24.341<td>5.853</table></button><button data-step="1"><h3>After</h3><dl><dt>Name</dt><dd>Age (Numeric)</dd><dt>Missing</dt><dd>0 (0%)</dd><dt>Distinct</dt><dd>1145</dd><dt>Unique</dt><dd>1115 (68%)</dd></dl><table><tr><th>Minimum<th>Maximum<th>Mean<th>StdDev<tr><td><b>0</b><td><b>1</b><td>0.345<td>0.195</table></button></div></section>
+
+<style>#s9 .txt{gap:calc(var(--u)*1.3)}#s9 .txt p{font-size:1.4em}#s9 .txt p:nth-of-type(2){margin-top:.5em}#s9.pp{grid-template-columns:.85fr 1fr 1.12fr}#s9 .ba{gap:10px}#s9 .ba>button:not(.a){opacity:.82}#s9 .ba>button{padding:calc(var(--u)*.8) calc(var(--u)*1.2)}.at{display:grid;grid-template-columns:repeat(4,auto);gap:.1em .9em;margin-top:.45em;padding-top:.45em;border-top:1px solid var(--line);font-size:max(12px,calc(var(--u)*.95))}.at .w2{grid-column:span 2}.at i{font-style:normal;color:var(--dim);display:inline-block;min-width:1.5em}@media(max-width:820px),(max-aspect-ratio:1/1){#s9.pp{grid-template-columns:minmax(0,1fr)}#s9 .viz{height:38vh!important}.at{grid-template-columns:repeat(3,auto)}}</style>
+<section class="slide top pp b" id="s9" data-t="fly"><h2><i class="num">04</i>Data partitioning</h2><div class="txt"><p class="in" style="--i:2">1) Apply <b>Randomize</b></p><ul><li class="in" style="--i:3">The output will be deleted if not randomize.</li></ul><p class="in" style="--i:5">2) Apply <b>RemovePercentage</b></p><ul><li class="in" style="--i:6">For inverstSelection testing set will change into True so both set do not overlap.</li></ul></div><div class="viz"></div>
+<div class="ba in" style="--i:5"><button data-step="1"><h3>Training Set</h3><dl><dt>Relation</dt><dd>ObesityDataSet_raw_and_data_sinthetic-weka.filters.unsupervised.instance.Re...</dd><dt>Instances</dt><dd><b>1154</b></dd><dt>Attributes</dt><dd>17</dd><dt>Sum of weights</dt><dd>1154</dd></dl><div class="at"><span><i>3</i>Height</span><span><i>4</i>Weight</span><span class=w2><i>5</i>family_history_with_overweight</span><span><i>6</i>FAVC</span><span><i>7</i>FCVC</span><span><i>8</i>NCP</span><span><i>9</i>CAEC</span><span><i>10</i>SMOKE</span><span><i>11</i>CH2O</span><span><i>12</i>SCC</span><span><i>13</i>FAF</span><span><i>14</i>TUE</span><span><i>15</i>CALC</span><span><i>16</i>MTRANS</span><span><i>17</i>NObeyesdad</span></div></button><button data-step="2"><h3>Testing Set</h3><dl><dt>Filter</dt><dd><b>RemovePercentage</b> -P 30.0 -V</dd><dt>Relation</dt><dd>ObesityDataSet_raw_and_data_sinthetic-weka.filters.unsupervised.instance.Re...</dd><dt>Instances</dt><dd><b>494</b></dd><dt>Attributes</dt><dd>17</dd><dt>Sum of weights</dt><dd>494</dd></dl><div class="at"><span><i>3</i>Height</span><span><i>4</i>Weight</span><span class=w2><i>5</i>family_history_with_overweight</span><span><i>6</i>FAVC</span><span><i>7</i>FCVC</span><span><i>8</i>NCP</span><span><i>9</i>CAEC</span><span><i>10</i>SMOKE</span><span><i>11</i>CH2O</span><span><i>12</i>SCC</span><span><i>13</i>FAF</span><span><i>14</i>TUE</span><span><i>15</i>CALC</span><span><i>16</i>MTRANS</span><span><i>17</i>NObeyesdad</span></div></button></div></section>
+
+<style>#s10{grid-template-rows:auto minmax(0,1fr) auto;gap:calc(var(--u)*1.2)}#s10 .viz{pointer-events:none}#s10 ul{gap:.3em}
+@media(max-width:820px),(max-aspect-ratio:1/1){#s10 .viz{height:66vh;min-height:470px;order:0}#s6 .viz,#s7 .viz,#s8 .viz,#s9 .viz,.dv .viz{order:0}#s9 .viz{height:60vh}}</style>
+<section class="slide n" id="s10" data-t="zoom"><h2><i class="num">05</i>Neural network designed</h2><div class="viz" role="img" aria-label="Neural network with 26 inputs, one hidden layer of 16 nodes and 7 outputs"></div><ul><li class="in" style="--i:3"><b>Input - 26 inputs</b> ranging from personal information, eating habits, and lifestyle</li><li class="in" style="--i:4"><b>Output - 7 outputs</b> (BMI levels)</li></ul></section>
+
+<section class="slide two b" id="s11" data-t="fly"><div class="txt"><h2 style="font-size:calc(var(--h)*1.7)">Testing &amp; training results</h2></div><div class="viz"></div></section>
+
+<style>
+.dv{align-content:start;align-items:start}.hd{grid-column:1/-1;display:grid;gap:.3em}
+#s12{grid-template-columns:1fr 1.05fr;grid-template-rows:auto minmax(0,1fr) auto}#s12 .viz{position:absolute;inset:0;height:auto}
+#tun tr[data-step]{cursor:pointer;transition:background .3s}#tun tr.a{background:var(--key);color:#fff}#tun td{padding:.75em .7em}#tun p{margin-bottom:.4em}
+#bars{height:100%;min-height:260px;display:grid;grid-template-rows:auto 1fr auto;gap:8px}#bars header{display:flex;justify-content:space-between;align-items:center;gap:12px}#zm{padding:0 16px;min-height:44px;border-radius:22px;border:1.5px solid var(--line);font-size:var(--s);font-weight:600}
+.plot{position:relative;margin-left:2.8em;border-bottom:1.5px solid var(--fg);display:flex;align-items:flex-end;gap:5%;padding:0 3%}.plot i{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-style:normal}.plot i span{position:absolute;right:100%;margin-right:.6em;transform:translateY(-55%);font-size:13px}
+.plot button{position:relative;flex:1;border-radius:6px 6px 0 0;background:#8fb2f5;height:0;transition:height .9s var(--ease),background .3s}.on .plot button{height:calc(var(--v)*1%)}.plot button.a,.plot button:hover{background:var(--key)}.plot button b{position:absolute;bottom:100%;left:-20%;right:-20%;text-align:center;font-size:var(--s)}
+.xl{display:flex;gap:5%;margin-left:2.8em;padding:0 3%;text-align:center}.xl span{flex:1;font-size:var(--s)}
+#tl{grid-column:1/-1;gap:.15em;font-size:max(14px,calc(var(--u)*1.28))}#tl li{padding-top:.18em;padding-bottom:.18em;transition:background .3s;border-radius:8px}#tl li b{color:var(--key)}#tl li.a{background:#fff;box-shadow:0 0 0 .3em #fff}
+</style>
+<section class="slide dv w" id="s12" data-t="cube"><div class="viz"></div><div class="hd"><h2>Hyperparameter tuning</h2><p class="in dim">10-fold cross-validation | 1,154 training instances</p></div>
+<div id="tun" class="in" style="--i:3"><p>Five Selected Experiments</p><table class="card"><thead><tr><th>Experiment<th>Configuration<th>Accuracy</thead><tbody id="tb"></tbody></table></div>
+<div id="bars" class="in" style="--i:5"><header><b>Training Accuracy Comparison</b><button id="zm" aria-pressed="false">Zoom axis</button></header><div class="plot" id="pl"></div><div><div class="xl" id="xl"></div><p class="sm dim" style="text-align:center;margin-left:2.8em">BPNN Experiments, Accuracy (%)</p></div></div>
+<ul id="tl" class="in" style="--i:7"><li data-e="1">Reducing the <b>learning rate</b> from 0.3 to 0.1 resulted in a slight decrease in accuracy (91.77% to 91.07%).</li><li data-e="2">Increasing the training <b>epochs</b> from 500 to 800 improved accuracy from 91.77% to 93.07%.</li><li data-e="3">Increasing <b>momentum</b> from 0.2 to 0.4 reduced accuracy to 90.90%.</li><li data-e="4">Using <b>two hidden layers</b> (12, 6) resulted in lower accuracy (89.77%) compared with the automatic configuration.</li></ul></section>
+
+<style>
+#s13,#s14{grid-template-columns:1fr 1.05fr 1fr;grid-template-rows:auto minmax(0,1fr)}#s13 .viz,#s14 .viz{height:100%}.st{display:grid;gap:calc(var(--u)*1.5);align-self:center}
+.st td:last-child{text-align:right}.st td,.st th{padding:.42em .8em}.st .card{padding:calc(var(--u)*.5) calc(var(--u)*.4)}.big{font:400 calc(var(--h)*1.75)/1 Anton,Impact,sans-serif;color:var(--key)}.pair{display:flex;gap:calc(var(--u)*3)}.pair .big{font-size:calc(var(--h)*.88)}
+#s13 ul,#s14 ul{gap:.45em}
+</style>
+<section class="slide dv n" id="s13" data-t="zoom"><div class="hd"><h2>Selected model &amp; training performance</h2><p class="in dim">Selected Model (Experiment 3)</p></div>
+<div class="st in" style="--i:3"><p class="big"><span data-n="93.07" data-d="2">93.07</span>%</p><ul><li>Achieved 93.07% accuracy through 10-fold cross-validation.</li><li>Correctly classified 1,074 out of 1,154 instances.</li><li>Recorded a Kappa statistic of 0.9186.</li><li>Achieved a weighted F1-score of 0.930.</li></ul></div><div class="viz"></div>
+<div class="st in" style="--i:6"><table class="card"><tr><th>Hyperparameter<th style="text-align:right">Selected value<tr><td>Learning rate<td>0.3<tr><td>Momentum<td>0.2<tr><td>Epochs<td>800 epochs<tr><td>Hidden layers<td>a (automatic)</table>
+<table class="card"><tr><td>Correctly Classified Instances<td>1074 (93.0676 %)<tr><td>Incorrectly Classified Instances<td style="color:var(--hot)">80 (6.9324 %)<tr><td>Kappa statistic<td>0.9186<tr><td>Mean absolute error<td>0.0255<tr><td>Root mean squared error<td>0.1299<tr><td>Relative absolute error<td>10.4834 %<tr><td>Root relative squared error<td>37.2372 %<tr><td>Total Number of Instances<td>1154</table></div></section>
+
+<section class="slide dv n" id="s14" data-t="cube"><div class="hd"><h2>Testing results</h2></div>
+<div class="st in" style="--i:3"><div class="pair"><p>Training<span class="big" style="display:block"><span data-n="93.07" data-d="2">93.07</span>%</span></p><p>Testing<span class="big" style="display:block;color:var(--hot)"><span data-n="90.69" data-d="2">90.69</span>%</span></p></div><p>Testing accuracy was 2.38 percentage points lower than training cross-validation accuracy.</p><ul><li>Achieved 90.69% testing accuracy on 494 instances.</li><li>Recorded a Kappa statistic of 0.8902, indicating strong agreement beyond chance.</li><li>Achieved a weighted F1-score of 0.907, showing good overall classification performance.</li></ul></div><div class="viz" role="img" aria-label="Testing prediction results: 448 correct, 46 incorrect"></div>
+<div class="st in" style="--i:6"><table class="card"><tr><td>Correctly Classified Instances<td>448 (90.6883 %)<tr><td>Incorrectly Classified Instances<td style="color:var(--hot)">46 (9.3117 %)<tr><td>Kappa statistic<td>0.8902<tr><td>Mean absolute error<td>0.0336<tr><td>Root mean squared error<td>0.154<tr><td>Relative absolute error<td>13.7981 %<tr><td>Root relative squared error<td>44.1196 %<tr><td>Total Number of Instances<td>494</table></div></section>
+
+<style>
+#s15{grid-template-columns:1.12fr 1fr;grid-template-rows:auto minmax(0,1fr) auto}#s15 .viz{position:absolute;inset:0;height:auto}
+#cm{display:grid;grid-template-columns:repeat(7,1fr) 2.9fr;gap:4px;font-variant-numeric:tabular-nums;font-size:var(--s)}#cm>*{min-height:max(38px,calc(var(--u)*3.5));display:grid;place-items:center;border-radius:7px;transition:transform .3s var(--ease),opacity .3s,box-shadow .3s}#cm button{font-size:var(--b);font-weight:700}#cm button:hover,#cm button.a{transform:scale(1.13);box-shadow:0 6px 20px #0a155055;position:relative}#cm .r{place-items:center start;padding-left:.7em;font-weight:600;overflow-wrap:anywhere;line-height:1.15}#cm .hh{min-height:26px;font-weight:700}#cm.f .x{opacity:.22}
+#rd{min-height:3em;margin-top:.5em;font-weight:600}#rc{display:grid;gap:7px;align-content:start}#rc button{display:grid;grid-template-columns:8.2em 1fr 4em;gap:10px;align-items:center;min-height:max(30px,calc(var(--u)*3.1));font-size:var(--s);border-radius:8px;transition:background .3s}#rc button.a{background:#fff}#rc i{height:62%;min-height:18px;border-radius:0 6px 6px 0;background:var(--key);width:0;transition:width 1.1s var(--ease) .4s}.on #rc i{width:calc(var(--v)*1%)}#rc b{font-variant-numeric:tabular-nums}
+#s15 ul{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:.4em 2.5em;font-size:max(14px,calc(var(--u)*1.32))}#s15 ul b{color:var(--key)}
+@media(max-width:820px),(max-aspect-ratio:1/1){#s15 ul{grid-template-columns:1fr}#cm{grid-template-columns:repeat(7,1fr) 2.7fr;gap:3px}#cm .r{font-size:12.5px;padding-left:4px}#cm button{font-size:15px}#bars{height:340px}#s13 .viz,#s14 .viz{height:44vh}.pp .viz{height:34vh}}
+</style>
+<section class="slide dv w" id="s15" data-t="rise"><div class="viz"></div><div class="hd"><h2>Confusion matrix</h2></div><div class="in" style="--i:2"><div id="cm"></div><p id="rd" class="sm" aria-live="polite"></p></div>
+<div id="rc" class="in" style="--i:4"><b>Recall Comparison by Obesity Category, Recall (%)</b></div>
+<ul class="in" style="--i:6"><li>448 out of 494 instances were correctly classified (90.69%).</li><li>Obesity Type II and III achieved <b>100%</b> recall.</li><li>Normal Weight recorded the lowest recall at <b>68.12%</b>.</li><li>Normal Weight was most frequently misclassified as Insufficient Weight (11 instances), followed by Overweight Level I (9 instances).</li></ul></section>
+
+<section class="slide two b" id="s18" data-t="zoom"><div class="txt"><h1 style="font-size:calc(var(--h)*2.9)">Thank you.</h1></div><div class="viz"></div></section>
+</main>
+
+<nav id="nav" aria-label="Slides"><button id="pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div id="bar"></div><span id="pos"></span><button id="mp" aria-label="All slides"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button><button id="st" aria-label="Change 3D style" title="Change 3D style"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button><button id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></nav>
+<div id="map"><header><span>Arrow keys or swipe to move. O opens this view, S changes the 3D style, F is full screen.</span><button id="mc">Close</button></header><div class="g" id="mg"></div></div>
+
+<script>
+{
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const slides=$$('.slide'),NAMES=['Title','Contents','Problem domain','Domain-specific challenges','About dataset','RemoveDuplicates','Interquartile Range','Normalization','Data partitioning','Neural network designed','Testing & training results','Hyperparameter tuning','Selected model & training performance','Testing results','Confusion matrix','Thank you'];
+const GR={n:'#0a1550',b:'#1d3ce0',w:'#e8f0ff'};
+const PAL={n:['#7fd0ff','#ff8a5c','#f3f7ff'],b:['#ffffff','#ffc15e','#9fd8ff'],w:['#1d3ce0','#ff5a26','#0a1550']};
+/* ---- build repeated parts ---- */
+$('#toc').innerHTML=[['01','Problem Statement &amp; Specific Domain',2],['02','About Dataset',4],['03','Preprocessing',5],['04','Partitioning',8],['05','Neural Network Design',9],['06','Training &amp; Testing Results',10]].map(([n,t,g],i)=>`<li class="in" style="--i:${i+1}"><button data-go="${g}" data-k="${i}"><span>${n}</span>${t}</button></li>`).join('');
+const EX=[['Exp 1','LR 0.3, M 0.2, 500 epochs, a',91.77,'*'],['Exp 2','LR 0.1, M 0.2, 500 epochs, a',91.07,''],['Exp 3','LR 0.3, M 0.2, 800 epochs, a',93.07,''],['Exp 4','LR 0.3, M 0.4, 800 epochs, a',90.9,''],['Exp 6','LR 0.3, M 0.2, 800 epochs, 12,6',89.77,'']];
+$('#tb').innerHTML=EX.map((e,i)=>`<tr data-ex="${i}" data-step tabindex="0"><td>${e[0]}<td>${e[1]}<td><b>${e[2].toFixed(2)}%${e[3]}</b>`).join('');
+$('#xl').innerHTML=EX.map(e=>`<span>${e[0].replace(' ','')}</span>`).join('');
+let zoom=false,ex=2;
+const pl=$('#pl');pl.innerHTML='<div id="gr"></div>'+EX.map((e,i)=>`<button data-ex="${i}" aria-label="${e[0]} ${e[2]}%"><b>${e[2].toFixed(2)}</b></button>`).join('');$('#gr').style.display='contents';
+function axis(){const lo=zoom?88:0,hi=zoom?94:100,st=zoom?1:20;let h='';for(let v=lo;v<=hi;v+=st)h+=`<i style="bottom:${(v-lo)/(hi-lo)*92}%"><span>${v}</span></i>`;$('#gr').innerHTML=h;$$('button',pl).forEach((b,i)=>b.style.setProperty('--v',(EX[i][2]-lo)/(hi-lo)*92));$('#zm').textContent=zoom?'Full axis':'Zoom axis';$('#zm').setAttribute('aria-pressed',zoom)}
+function pick(i){ex=i;$$('[data-ex]').forEach(e=>e.classList.toggle('a',+e.dataset.ex===i));$$('#tl li').forEach(l=>l.classList.toggle('a',+l.dataset.e===i))}
+axis();pick(2);$('#zm').onclick=()=>{zoom=!zoom;axis()};
+$$('[data-ex]').forEach(e=>{e.onclick=()=>pick(+e.dataset.ex);e.onkeydown=k=>{if(k.key==='Enter'){pick(+e.dataset.ex)}}});
+const CL=['Normal_Weight','Overweight_Level_I','Overweight_Level_II','Obesity_Type_I','Insufficient_Weight','Obesity_Type_II','Obesity_Type_III'],SH=['Normal','OverweightI','OverweightII','ObesityI','Insufficient','ObesityII','ObesityIII'];
+const M=[[47,9,2,0,11,0,0],[3,48,1,0,1,0,0],[1,7,54,1,0,1,0],[0,0,4,85,0,0,0],[5,0,0,0,33,0,0],[0,0,0,0,0,89,0],[0,0,0,0,0,0,92]];
+const cm=$('#cm');cm.innerHTML='abcdefg'.split('').map(x=>`<span class="hh">${x}</span>`).join('')+'<span class="hh r">classified as</span>'+M.map((r,i)=>{const s=r.reduce((a,b)=>a+b);return r.map((v,j)=>{const p=v/s,bg=!v?'#ffffffb0':i===j?`rgba(29,60,224,${.45+.55*p})`:`rgba(214,63,18,${.35+Math.min(.6,p*3.5)})`;const dk=v&&(i===j||p>.09);return `<button class="x" data-i="${i}" data-j="${j}" style="background:${bg};color:${dk?'#fff':'#0a1550'}">${v}</button>`}).join('')+`<span class="r x" data-i="${i}">${'abcdefg'[i]} = ${CL[i].replace(/_/g,' ')}</span>`}).join('');
+$('#rc').insertAdjacentHTML('beforeend',M.map((r,i)=>{const v=r[i]/r.reduce((a,b)=>a+b)*100;return `<button data-r="${i}" style="--v:${v}"><span>${SH[i]}</span><i></i><b>${v.toFixed(2)}</b></button>`}).join(''));
+const nm=i=>CL[i].replace(/_/g,' ');
+function cell(i,j){cm.classList.toggle('f',i!=null);$$('.x',cm).forEach(e=>{e.classList.toggle('a',+e.dataset.i===i&&+e.dataset.j===j);e.style.opacity=i!=null&&+e.dataset.i===i?1:''});$$('#rc button').forEach(b=>b.classList.toggle('a',+b.dataset.r===i));$('#rd').textContent=i==null?'':j==null?`${nm(i)}: ${M[i][i]} of ${M[i].reduce((a,b)=>a+b)} correctly classified`:`${M[i][j]} ${nm(i)} classified as ${nm(j)}`}
+$$('button',cm).forEach(b=>{const f=()=>cell(+b.dataset.i,+b.dataset.j);b.onmouseenter=f;b.onclick=f;b.onfocus=f});$$('#rc button').forEach(b=>{b.onclick=b.onmouseenter=()=>cell(+b.dataset.r)});
+/* split headings and paragraphs */
+$$('h1,h2').forEach(h=>{let k=0;h.setAttribute('aria-label',h.textContent.replace(/^(\d\d)/,'$1 '));const sp=t=>t.split(/(\s+)/).map(w=>/^\s*$/.test(w)?' ':`<span class="wd" aria-hidden="true">${[...w].map(c=>`<span class="ch" style="--k:${k++}">${c==='&'?'&amp;':c}</span>`).join('')}</span>`).join('');h.innerHTML=[...h.childNodes].map(n=>n.nodeType===3?sp(n.data):`<i class="num" style="font-style:normal">${sp(n.textContent)}</i>`).join('')});
+
+/* ---- 3D stage: solid objects, four looks ---- */
+const cv=$('#c'),g=cv.getContext('2d'),{sin,cos,sqrt,abs,floor,min,max,PI}=Math,TAU=2*PI;let W,H,D;
+const IN=['Gender=Male','Age','Height','Weight','family_history_with_overweight=no','FAVC=yes','FCVC','NCP','CAEC=Sometimes','CAEC=Frequently','CAEC=Always','CAEC=no','SMOKE=yes','CH2O','SCC=yes','FAF','TUE','CALC=no','CALC=Sometimes','CALC=Frequently','CALC=Always','MTRANS=Public_Transportation','MTRANS=Walking','MTRANS=Automobile','MTRANS=Motorbike','MTRANS=Bike'];
+const NODES=[];for(let k=0;k<26;k++)NODES.push({c:0,x:-.45,y:(k/25-.5)*1.92,t:IN[k]});for(let k=0;k<16;k++)NODES.push({c:1,x:.05,y:(k/15-.5)*1.8});for(let k=0;k<7;k++)NODES.push({c:2,x:.55,y:(k/6-.5)*1.7,t:CL[k]});
+const SL=[['human'],['ring'],['heart'],['bmi','leak','region','overlap'],['db','smote','left','attr'],['dup','dup'],['out','out'],['nor','nor'],['part','part','part'],['net'],['screen'],['amb'],['train'],['test'],['amb'],['head']];
+const FLAT=new Set(['heart','bmi','nor','part','net','screen','amb','train','test','scale','robot','head','overlap','leak','ring']);
+let cur=-1,step=0,form='human',hoverK=-1,V={x:0,y:0,s:1,a:1},VT={...V},age=0,wipe=null,yaw=0,dy=0,px=-999,py=-999,sx=0,sy=0,tilt=0,burst=0,box={x:0,y:0,w:1,h:1};
+function region(){const s=slides[cur],v=$('.viz',s);let x=0,y=0,e=v;while(e&&e!==s){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}y-=s.scrollTop;const w=v.offsetWidth,h=v.offsetHeight;box={x,y,w,h};VT={x:x+w/2,y:y+h/2,s:form==='net'||form==='test'?h/2*.96:form==='ring'?min(w,h)*.33:min(h/2.15,w/2.45),a:w/h};if(form==='test')VT.s=min(VT.s,w/1.9);if(form==='human')VT.s=min(h/2,w/1.75)}
+function shape(){form=SL[cur][min(step,SL[cur].length-1)];region();stage?.show(form)}
+function size(){D=min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;stage?.size();if(cur>=0)shape()}
+const STY=['Solid','Glass','Metal','Wireframe'];let sty=0;try{sty=(+localStorage.getItem('deck-style')||0)%4}catch{}
+let tt;function style(n,say){sty=n%4;stage?.look();try{localStorage.setItem('deck-style',sty)}catch{}if(say){const b=$('#say');b.textContent=STY[sty];b.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>b.classList.remove('on'),1300)}}
+
+let stage=null;
+async function make(){
+ const T=await import('three'),{RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'),{RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js');
+ const rn=new T.WebGLRenderer({canvas:$('#g'),alpha:true,antialias:true}),sc=new T.Scene(),cam=new T.PerspectiveCamera(28,1,10,20000),root=new T.Group();sc.add(root);
+ const pm=new T.PMREMGenerator(rn);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+ const key=new T.DirectionalLight('#fff',2.2);key.position.set(-.6,1,1);sc.add(key);const rim=new T.DirectionalLight('#8fb8ff',1.6);rim.position.set(1,.2,-.6);sc.add(rim);
+ const mats=[0,1,2].map(()=>new T.MeshPhysicalMaterial({color:'#fff'})),goal=[0,1,2].map(()=>new T.Color());
+ const HUE={n:['#2f8dff','#ff6a3c','#eef4ff'],b:['#dbe6ff','#ffb63d','#7fc4ff'],w:['#2146f0','#ff5a2e','#101f6b']};
+ function look(){mats.forEach(m=>{Object.assign(m,[{roughness:.3,metalness:0,clearcoat:.7,clearcoatRoughness:.2,opacity:1,transparent:false,depthWrite:true,wireframe:false,envMapIntensity:.55,side:T.DoubleSide},{roughness:.04,metalness:.1,clearcoat:1,clearcoatRoughness:0,opacity:.42,transparent:true,depthWrite:false,wireframe:false,envMapIntensity:1.5,side:T.DoubleSide},{roughness:.2,metalness:1,clearcoat:.3,clearcoatRoughness:.1,opacity:1,transparent:false,depthWrite:true,wireframe:false,envMapIntensity:1.7,side:T.DoubleSide},{roughness:1,metalness:0,clearcoat:0,clearcoatRoughness:0,opacity:.6,transparent:true,depthWrite:false,wireframe:true,envMapIntensity:2.2,side:T.FrontSide}][sty]);m.needsUpdate=true})}
+ /* shapes */
+ const ball=(r,n=40)=>new T.SphereGeometry(r,n,n*.6|0),caps=(r,l)=>new T.CapsuleGeometry(r,l,10,28),bx=(w,h,d,r=.04)=>new RoundedBoxGeometry(w,h,d,4,min(r,w/2.01,h/2.01,d/2.01)),tor=(R,r,a=TAU)=>new T.TorusGeometry(R,r,16,Math.max(20,90*a/TAU|0),a),rod=(r,l)=>new T.CylinderGeometry(r,r,l,20);
+ const lathe=p=>new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),64);
+ const disc=(r,h)=>{const b=min(.045,h/2.2),p=[[0,-h/2]];for(let i=0;i<=6;i++){const a=-PI/2+i/6*PI/2;p.push([r-b+cos(a)*b,-h/2+b+sin(a)*b])}for(let i=0;i<=6;i++){const a=i/6*PI/2;p.push([r-b+cos(a)*b,h/2-b+sin(a)*b])}p.push([0,h/2]);return lathe(p)};
+ const ext=(s,d,b=.05)=>{const e=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:6,curveSegments:40});e.translate(0,0,-d/2);return e};
+ const sector=(r0,r1,a0,a1,d)=>{const s=new T.Shape();s.absarc(0,0,r1,a0,a1,false);s.absarc(0,0,r0,a1,a0,true);s.closePath();return ext(s,d,.03)};
+ /* p(geometry, colour, {x,y,z,rx,ry,rz,sx,sy,sz}, live(target,step,time,pointerX,pointerY)) */
+ const p=(geo,c,o={},f)=>({geo,c,o,f});
+ const slices=(rows,f)=>{const tot=2111/1.75;let y=-rows.reduce((a,r)=>a+r[0],0)/tot/2;return rows.map(([n,c],k)=>{const h=n/tot,q=p(disc(.62,max(.016,h-.012)),c,{y:y+h/2},f&&((o,s,t)=>f(o,s,t,k,h)));y+=h;return q})};
+ const FORMS={
+ human:()=>{const a=[],J=2;a.push(p(ball(.125),2,{y:.8,sy:1.2}),p(rod(.05,.12),0,{y:.63}),p(lathe([[0,.0],[.15,.01],[.185,.08],[.17,.2],[.15,.3],[.19,.44],[.235,.55],[.22,.61],[.12,.64],[0,.65]]),0,{y:-.04,sz:.62}));
+  for(const s of[-1,1])a.push(p(ball(.075),J,{x:s*.265,y:.53}),p(caps(.052,.2),0,{x:s*.305,y:.36,rz:s*.16}),p(ball(.052),J,{x:s*.335,y:.2}),p(caps(.042,.2),0,{x:s*.355,y:.05,rz:s*.1}),p(ball(.052),J,{x:s*.37,y:-.12,sy:1.35}),
+   p(ball(.085),J,{x:s*.1,y:-.07}),p(caps(.082,.24),0,{x:s*.108,y:-.27}),p(ball(.068),J,{x:s*.112,y:-.47}),p(caps(.058,.25),0,{x:s*.115,y:-.67}),p(bx(.11,.075,.22,.035),J,{x:s*.118,y:-.89,z:.045}));
+  [[.62,.33,.25,1],[.8,-.1,-.2,2],[.68,-.55,.14,0]].forEach(([r,y,t,c],k)=>a.push(p(tor(r,.014),c,{y,rx:PI/2+t},(o,s,T)=>{o.ry=t+sin(T*.6+k)*.15}),p(ball(.045),c===1?2:1,{},(o,s,T)=>{const u=T*(k%2?-.9:.75)+k*2;o.x=cos(u)*r;o.z=sin(u)*r;o.y=y-sin(u)*r*sin(t)})));return a},
+ ring:()=>[0,1,2,3,4,5].map(k=>p(sector(.98,1.36,k*TAU/6+.05,(k+1)*TAU/6-.05,.2),k===hoverK?1:2,{},(o,s,t)=>{const a=(k+.5)*TAU/6,h=hoverK===k?.16:0;o.rz=t*.07;o.x=cos(a+o.rz)*h;o.y=sin(a+o.rz)*h;o.z=h*2.4})),
+ heart:()=>{const s=new T.Shape();for(let i=0;i<=80;i++){const t=i/80*TAU,x=16*sin(t)**3/19,y=(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))/19+.08;i?s.lineTo(x,y):s.moveTo(x,y)}const b=(o,q,t)=>{const u=(t*1.15)%1,k=1+.1*Math.exp(-u*9)+.055*Math.exp(-abs(u-.22)*18);o.sx=o.sy=o.sz=k};return[p(new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.1,bevelThickness:.2,bevelSegments:14,curveSegments:40}),1,{z:-.03},b),...[0,1].map(k=>p(tor(1,.012),0,{rx:0},(o,q,t)=>{const u=(t*1.15+k*.5)%1;o.sx=o.sy=.75+u*.45;o.sz=max(.01,1-u);if(u>.96)o.sx=o.sy=.75}))]},
+ bmi:()=>[p(bx(1.7,.24,1.15,.1),0,{y:-.55,rx:.25}),p(disc(.62,.06),2,{y:.12,rx:PI/2}),p(tor(.62,.055),0,{y:.12}),p(bx(.05,.5,.05,.02),1,{},(o,s,t)=>{const a=sin(t*1.3)*.9;o.rz=a;o.x=-sin(a)*.2;o.y=.12+cos(a)*.2;o.z=.09}),p(ball(.075),1,{y:.12,z:.09}),...[-2,-1,0,1,2].map(k=>p(bx(.03,.1,.03,.01),0,{x:-sin(k*.55)*.5,y:.12+cos(k*.55)*.5,z:.06,rz:k*.55})),p(bx(.2,.5,.12,.04),0,{y:-.33,z:-.08})],
+ leak:()=>[p(disc(.56,1.05),0,{x:-.25,y:.3}),p(disc(.6,.1),2,{x:-.25,y:.86}),p(disc(.6,.1),2,{x:-.25,y:-.26}),p(rod(.085,.36),2,{x:.42,y:-.02,rz:PI/2}),p(ball(.115),2,{x:.6,y:-.02}),...[0,1,2,3].map(k=>p(lathe([[0,-.09],[.05,-.075],[.078,-.03],[.07,.02],[.035,.09],[0,.16]]),1,{x:.6},(o,s,t)=>{const u=(t*.45+k/4)%1;o.y=-.1-u*u*.68;const q=min(1,u*5)*min(1,(1-u)*7);o.sx=o.sy=o.sz=max(.001,q)*1.1})),p(disc(.34,.03),1,{x:.6,y:-.86},(o,s,t)=>{const k=1+.06*sin(t*5.6);o.sx=o.sz=k})],
+ region:()=>{const pin=(la,lo,c)=>{const v=new T.Vector3(cos(la)*sin(lo),sin(la),cos(la)*cos(lo)),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v)),at=r=>({x:v.x*r,y:v.y*r,z:v.z*r,rx:e.x,ry:e.y,rz:e.z});return[p(new T.ConeGeometry(.055,.24,24).rotateX(PI),c,at(.9)),p(ball(.1),c,at(1.06))]};return[p(ball(.78,56),0),p(tor(.785,.008),2,{rx:PI/2}),p(tor(.785,.008),2),p(tor(.785,.008),2,{ry:PI/2}),...pin(.42,-.75,2),...pin(.07,-.3,2),...pin(-.2,-.42,2),...pin(.07,2.75,1)]},
+ overlap:()=>[-1,1].flatMap(s=>[p(tor(.6,.05),s<0?0:1,{x:s*.32},(o,q,t)=>{o.x=s*(.32+.1*sin(t));o.ry=s*.35}),p(ball(.5,48),s<0?0:1,{x:s*.32},(o,q,t)=>{o.x=s*(.32+.1*sin(t))})]),
+ db:()=>[0,1,2].flatMap(k=>[p(disc(.68,.42),0,{y:(k-1)*.52},(o,s,t)=>{o.y=(k-1)*(.52+.025*sin(t*1.4))}),p(ball(.04),1,{x:.18,y:(k-1)*.52,z:.66})]),
+ smote:()=>slices([[2111*.77,0],[2111*.23,1]],(o,s,t,k)=>{if(k)o.y+=.1}),
+ left:()=>slices([[1648,0],[463,1]],(o,s,t,k)=>{if(k){o.x=.62;o.y+=.16+.04*sin(t*2);o.rz=-.5}else o.x=-.2}),
+ attr:()=>Array.from({length:16},(_,k)=>p(disc(.6,.07),k%2?0:2,{y:(k-7.5)*.118},(o,s,t)=>{o.x=sin(t*.9+k*.42)*.16;o.z=cos(t*.9+k*.42)*.16})),
+ dup:()=>slices([[2087,0],[24,1]],(o,s,t,k)=>{if(k){if(s){o.x=1.5;o.y=-1.6;o.rz=-2.4;o.sx=o.sy=o.sz=.001}else o.y+=.14+.035*sin(t*2.2)}}),
+ out:()=>slices([[1648,0],[439,1]],(o,s,t,k)=>{if(k){if(s){o.x=1.6;o.y=-1.7;o.rz=-2.4;o.sx=o.sy=o.sz=.001}else{o.y+=.12+.035*sin(t*2.2);o.rz=.07*sin(t*1.3)}}else if(s)o.y+=.18}),
+ nor:()=>[1.05,.13,.55,.3].map((w,k)=>p(bx(1,.26,.3,.07),[1,2,0,0][k],{y:(1.5-k)*.42},(o,s)=>{o.sx=s?1.3:w*2})),
+ part:()=>{const mix=[0,1,0,0,1,0,0,0,1,0],n=[0,0];return mix.map((c,i)=>{const r=n[c]++;return p(disc(.6,.155),c,{y:(i-4.5)*.172},(o,q,t)=>{if(!q){const u=t*.9+i*1.9;o.x=sin(u)*.17;o.z=cos(u*.8)*.17}else{const a=q===c+1;o.x=c?.68:-.68;o.y=-.58+r*.172+(a?.05+r*.045+.02*sin(t*2+r):0);o.z=a?.12:0}})})},
+ net:()=>[],amb:()=>[],
+ screen:()=>[p(bx(1.9,1.2,.12,.07),0,{y:.25}),p(bx(1.74,.9,.05,.03),2,{y:.34,z:.055}),p(ball(.035),1,{y:-.24,z:.07}),p(bx(.9,.055,.02,.02),1,{x:-.05,y:.38,z:.1,rz:.5}),p(bx(.45,.055,.02,.02),1,{x:.3,y:.2,z:.1,rz:.5}),p(bx(.24,.5,.1,.04),0,{y:-.52,z:-.05,rx:.12}),p(bx(.95,.07,.5,.03),0,{y:-.79})],
+ train:()=>{const a=TAU*.0693,m=PI*.28;return[p(sector(.52,.9,m+a/2+.03,m+TAU-a/2-.03,.26),0),p(sector(.52,.9,m-a/2+.02,m+a/2-.02,.26),1,{},(o,s,t)=>{const d=.13+.03*sin(t*2);o.x=cos(m)*d;o.y=sin(m)*d;o.z=.1})]},
+ test:()=>[[448,0,-1],[46,1,1]].map(([n,c,s])=>{const h=n/448*1.55;return p(bx(.42,h,.42,.04).translate(0,h/2,0),c,{x:s*.42,y:-.86,ry:.6},(o,q,t)=>{o.sy=min(1,max(.02,age*.9-.1))})}),
+ scale:()=>{const L=(t,m)=>(calm?0:sin(t*.9)*.06)+m*.3,A=[p(lathe([[0,-.95],[.42,-.95],[.44,-.88],[.2,-.82],[.07,-.74],[.05,-.4],[.05,.62],[.09,.68],[.05,.74],[0,.8]]),0),p(ball(.09),1,{y:.84}),p(bx(1.75,.065,.08,.03),0,{y:.68},(o,s,t,m)=>{o.rz=-L(t,m)})];for(const s of[-1,1]){const c=s<0?2:1,dyy=(o,b)=>(o,q,t,m)=>{o.y=b-s*.84*sin(L(t,m))};for(const q of[-1,0,1])A.push(p(rod(.009,.76),c,{x:s*.84+q*.15,y:.32,z:q?-.05:.15,rz:q*.42,rx:q?0:-.4},dyy(0,.32)));A.push(p(lathe([[0,-.13],[.16,-.11],[.29,-.05],[.35,.02],[.33,.03],[.27,-.02],[.15,-.075],[0,-.09]]),c,{x:s*.84},dyy(0,-.03)))}return A},
+ robot:()=>{const e=(s)=>(o,q,t,m,n)=>{o.x=s*.27+m*.14;o.y=.2-n*.12;const b=(t%3.6)<.14?.12:1;o.sy=b*1.25};return[p(bx(1.5,1.05,.8,.24),0,{y:.12}),p(bx(1.2,.76,.1,.16),2,{y:.12,z:.39}),p(ball(.095),1,{z:.47,sz:.4},e(-1)),p(ball(.095),1,{z:.47,sz:.4},e(1)),p(tor(.22,.03,PI*.7),1,{y:.08,z:.46,rz:PI*1.15}),p(rod(.03,.24),2,{y:.75}),p(ball(.1),1,{y:.92},(o,s,t)=>{const k=1+.14*sin(t*3);o.sx=o.sy=o.sz=k}),...[-1,1].map(s=>p(disc(.2,.16),1,{x:s*.81,y:.12,rz:PI/2})),p(disc(.2,.12),2,{y:-.45}),p(lathe([[0,-.5],[.2,-.46],[.42,-.28],[.5,-.05],[.44,.03],[0,.05]]),0,{y:-.52}),...[-1,1].map(s=>p(caps(.075,.22),2,{x:s*.62,y:-.66,rz:s*.45},s>0?(o,q,t)=>{o.rz=2.3+sin(t*4)*.3;o.x=.72;o.y=-.52}:null))]},
+ head:()=>{const P=[[.1,.95],[-.25,.9],[-.48,.72],[-.58,.48],[-.58,.28],[-.62,.2],[-.77,-.02],[-.63,-.08],[-.67,-.18],[-.61,-.23],[-.65,-.31],[-.56,-.38],[-.55,-.5],[-.42,-.57],[-.2,-.54],[-.13,-.64],[-.17,-.95],[.46,-.95],[.42,-.55],[.6,-.25],[.7,.1],[.68,.45],[.45,.8]].map(q=>new T.Vector2(q[0]*.93,q[1]*.93)),s=new T.Shape();s.moveTo(P[0].x,P[0].y);s.splineThru([...P.slice(1),P[0]]);const e=new T.ExtrudeGeometry(s,{depth:.16,bevelEnabled:true,bevelSize:.02,bevelThickness:.1,bevelSegments:8,curveSegments:120});return[p(e,0,{z:-.08}),p(tor(.17,.045),1,{x:.1,y:.28,z:.2}),p(ball(.08),2,{x:.1,y:.28,z:.2}),...[[1.02,.4,.35],[1.02,-.45,-.3]].flatMap(([r,t,z],k)=>[p(tor(r,.016),k?2:1,{x:.05,y:.22,rx:PI/2-t,ry:z}),p(ball(.05),1,{},(o,q,tm)=>{const u=tm*(k?-.8:.9)+k*2,v=new THREEV(cos(u)*r,sin(u)*r,0).applyEuler(new T.Euler(PI/2-t,z,0));o.x=.05+v.x;o.y=.22+v.y;o.z=v.z})])]}
+ };
+ const THREEV=T.Vector3,live={},K=['x','y','z','rx','ry','rz','sx','sy','sz'],D0={x:0,y:0,z:0,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1};
+ function build(n){const G=new T.Group(),parts=FORMS[n]().map((q,i,all)=>{const m=new T.Mesh(q.geo,mats[q.c]);m.frustumCulled=false;const h={...D0,...q.o},a=i*2.4,e=.6+(i*37%10)/10;G.add(m);return{m,q,h,c:{...h},k:0,v:0,d:i/all.length*.45,ox:cos(a)*e*1.6,oy:sin(a)*e*1.3,oz:cos(a*1.7)*e*1.4}});root.add(G);return live[n]={G,parts,on:false,t:0}}
+ function size(){rn.setPixelRatio(min(2,devicePixelRatio||1));rn.setSize(W,H,false);cam.aspect=W/H;cam.position.z=H/2/Math.tan(14*PI/180);cam.updateProjectionMatrix()}
+ function show(n){const f=live[n]||build(n);for(const k in live)if(k!==n)live[k].on=false;if(!f.on){f.on=true;f.t=0;f.parts.forEach(q=>{Object.assign(q.c,q.h);if(calm)q.k=1})}}
+ function frame(t,dt,mx,my){const pal=HUE[ground];mats.forEach((m,i)=>{goal[i].set(pal[i]);m.color.lerp(goal[i],calm?1:.14*dt)});
+  root.position.set(V.x-W/2,H/2-V.y,0);root.scale.setScalar(V.s);root.rotation.set(tilt,yaw,0);
+  if(live.ring)live.ring.parts.forEach((q,k)=>{q.m.material=mats[k===hoverK?1:2]});
+  for(const n in live){const f=live[n];f.t+=dt/60;let any=false;f.parts.forEach(q=>{const go=f.on&&f.t>q.d?1:0;if(calm){q.k=f.on?1:0}else if(f.on||q.k>.01){q.v+=((go-q.k)*(f.on?.05:.09))*dt;q.v*=Math.pow(f.on?.8:.6,dt);q.k+=q.v*dt}else q.k=0;
+    const vis=q.k>.012;q.m.visible=vis;if(!vis)return;any=true;const o={...q.h};q.q.f?.(o,f.on?step:0,calm?1:t,mx,my);if(!f.on)for(const k of K)o[k]=q.c[k];const e=calm||q.q.f&&n!=='dup'&&n!=='out'&&n!=='part'&&n!=='nor'&&n!=='ring'&&n!=='robot'?1:1-Math.pow(.89,dt);for(const k of K)q.c[k]+=(o[k]-q.c[k])*e;
+    const c=q.c,u=1-min(1.15,q.k)+burst*.55,s=max(.001,q.k);q.m.position.set(c.x+q.ox*u,c.y+q.oy*u,c.z+q.oz*u);q.m.rotation.set(c.rx+u*q.oz*1.6,c.ry+u*q.ox*1.6,c.rz+u*q.oy);q.m.scale.set(c.sx*s,c.sy*s,c.sz*s)});f.G.visible=any}
+  rn.render(sc,cam)}
+ stage={show,size,look,frame};look();size();if(cur>=0)shape()}
+
+let ground='n',last=0,beat=0;
+const FAC=[[0,0,.62,0,.2,.75],[.62,0,1,0,1,.55],[.2,.75,.62,0,.8,1],[1,.55,.8,1,.45,.3],[0,.4,.35,1,0,1]];
+function draw(t){const dt=min(50,t-last||16)/16.7;last=t;age+=dt/60;beat=t/1000;g.setTransform(D,0,0,D,0,0);
+ const paint=k=>{g.fillStyle=GR[k];g.fillRect(0,0,W,H);FAC.forEach((f,i)=>{g.globalAlpha=k==='w'?[.55,.35,.3,.5,.4][i]:[.05,.035,.045,.03,.05][i];g.fillStyle='#fff';g.beginPath();for(let j=0;j<6;j+=2){const w=calm?0:sin(beat*.16+i*2+j)*.045;g[j?'lineTo':'moveTo']((f[j]+w)*W,(f[j+1]+w*.7)*H)}g.fill()});g.globalAlpha=1};
+ if(wipe){wipe.r+=(1-wipe.r)*.075*dt;paint(wipe.from);g.save();g.beginPath();g.arc(wipe.x,wipe.y,wipe.r*wipe.m,0,TAU);g.clip();paint(ground);g.restore();if(wipe.r>.985)wipe=null}else paint(ground);
+ if(slides[cur].scrollTop!==box.st){const st=slides[cur].scrollTop;region();box.st=st;V.y=VT.y}
+ const e=calm?1:1-Math.pow(.86,dt);for(const k of['x','y','s','a'])V[k]+=(VT[k]-V[k])*e;burst*=Math.pow(.9,dt);dy*=.94;
+ const mx=px>-900?(px-W/2)/W:0,my=py>-900?(py-H/2)/H:0,still=form==='test'||form==='net'||form==='amb',stack=['dup','out','smote','left','part','attr','db'].includes(form);
+ if(FLAT.has(form)){yaw%=TAU;if(yaw>PI)yaw-=TAU;if(yaw<-PI)yaw+=TAU;const sway=calm||still||form==='ring'?0:sin(beat*.7)*.2;yaw+=dy*dt+((still?0:mx*.9+sway+(form==='nor'?-.35:0))-yaw)*.05*dt}else if(!calm)yaw+=(.006+dy)*dt;
+ tilt+=(((still?0:form==='ring'?-.75:stack?.4:.1)+(still?0:my*.45))-tilt)*.06*dt;
+ const pal=PAL[ground];if(form==='net')net(pal);if(form==='test')testAxis();requestAnimationFrame(draw);stage?.frame(beat,dt,mx,my)}
+function lab(t,x,y,al,col,fs,w=600){g.font=`${w} ${fs}px 'Hanken Grotesk',Arial,sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=col;g.fillText(t,x,y)}
+function testAxis(){const f=min(1,max(0,age*1.4-1));g.globalAlpha=f;const S=V.s,fs=max(14,S/17),o=.42*S,b=V.y+.86*S;lab('Correct',V.x-o,b+fs*1.9,'center','#f3f7ff',fs);lab('Incorrect',V.x+o,b+fs*1.9,'center','#f3f7ff',fs);lab('448',V.x-o,b-1.55*S-fs*1.9,'center','#7fd0ff',fs*1.8,700);lab('46',V.x+o,b-.16*S-fs*2.3,'center','#ff8a5c',fs*1.8,700);g.globalAlpha=1}
+let hot=-1;
+function net(pal){const f=min(1,max(0,age*1.3-.4));if(!f)return;const small=W<700,q=NODES.map(n=>[V.x+n.x*V.a*V.s,V.y+n.y*V.s]);hot=-1;let bd=small?26:46;if(px>box.x&&px<box.x+box.w&&py>box.y&&py<box.y+box.h){q.forEach((p,k)=>{const n=NODES[k];let d=Math.hypot(p[0]-px,p[1]-py);if(n.t&&abs(p[1]-py)<V.s*.034+(n.c===2?8:0)&&(n.c?px>p[0]:px<p[0]))d=5;if(d<bd){bd=d;hot=k}})}
+ const L=(a,b,w,al,col)=>{const[x,y]=q[a],[u,v]=q[b],m=(x+u)/2;g.globalAlpha=al*f;g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(m,y,m,v,u,v);g.stroke()};
+ const lit=(a,h,o)=>{const c=hot<0?-1:NODES[hot].c;return c===0?a===hot:c===1?h===hot:c===2?o===hot:false};
+ const ba=hot<0?.2:.06;for(let h=26;h<42;h++){for(let a=0;a<26;a++)L(a,h,.9,ba,pal[0]);for(let o=42;o<49;o++)L(h,o,1.1,ba*1.25,'#ff8a5c')}
+ if(hot>=0){const c=NODES[hot].c;if(c===1){for(let a=0;a<26;a++)L(a,hot,1.6,.9,pal[0]);for(let o=42;o<49;o++)L(hot,o,2.2,1,pal[1])}else for(let h=26;h<42;h++)L(...(c?[h,hot]:[hot,h]),2.2,1,pal[c===2?1:0])}
+ else if(!calm){g.setLineDash([26,600]);g.lineCap='round';for(let k=0;k<22;k++){const u=beat*.5+k*.19,cy=floor(u)+k*31,r=u%1,a=(cy*7)%26,h=26+(cy*5)%16,o=42+(cy*3)%7;g.lineDashOffset=-r*2*V.a*V.s*.5;r<.5?L(a,h,2.6,.95,'#fff'):(g.lineDashOffset=-(r-.5)*2*V.a*V.s*.5,L(h,o,2.6,.95,'#ffd2c0'))}g.setLineDash([]);g.lineDashOffset=0}
+ NODES.forEach((n,k)=>{const r=(n.c===0?.02:n.c===1?.036:.05)*V.s*(small?.7:1)*(k===hot?1.35:1),[x,y]=q[k];g.globalAlpha=f;const gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);const c=[['#b9e4ff','#2f8dff'],['#ffffff','#a9bdf0'],['#ffd0bb','#ff6a3c']][n.c];gr.addColorStop(0,c[0]);gr.addColorStop(1,c[1]);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()});
+ const fs=small?10.5:max(12,min(17,V.s*.062));NODES.forEach((n,k)=>{if(!n.t)return;g.globalAlpha=f*(hot<0||k===hot||NODES[hot].c!==n.c?1:.4);const big=k===hot;lab(n.t.length>20&&small&&n.c===0?n.t.replace('family_history_with_overweight','family_history…').replace('Public_Transportation','Public_Tr…'):small&&n.c===2?n.t.replace('Overweight_Level','OW_Level').replace('Insufficient_Weight','Insufficient'):n.t,q[k][0]+(n.c?1:-1)*(small?14:n.c?30:18),q[k][1],n.c?'left':'right',big?pal[1]:'#f3f7ff',fs*(big?1.18:1)*(n.c&&!small?1.2:1),big?700:500)});
+ if(small&&hot>=0&&NODES[hot].t)lab(NODES[hot].t,W/2,box.y-8,'center',pal[1],14,700);g.globalAlpha=1}
+
+/* ---- navigation ---- */
+const bar=$('#bar');bar.innerHTML=NAMES.map((n,i)=>`<button data-go="${i}" title="${i+1}. ${n.replace('&','&amp;')}" aria-label="Slide ${i+1}, ${n.replace('&','&amp;')}"></button>`).join('');
+$('#mg').innerHTML=NAMES.map((n,i)=>{const k=slides[i].classList.contains('n')?'n':slides[i].classList.contains('b')?'b':'w';return `<button data-go="${i}" style="background:${k==='n'?'#1b2a80':GR[k]};color:${k==='w'?'#0a1550':'#fff'}"><span>${i+1}</span>${n.replace('&','&amp;')}</button>`}).join('');
+function count(s){$$('[data-n]',s).forEach(e=>{const to=+e.dataset.n,d=+e.dataset.d||0;if(calm)return;const t0=performance.now()+300;(function f(t){const u=min(1,max(0,(t-t0)/1300)),v=1-(1-u)**4;e.textContent=(to*v).toFixed(d);if(u<1)requestAnimationFrame(f)})(performance.now())})}
+function mark(){$$('button[data-step]',slides[cur]).forEach(b=>{const a=+b.dataset.step===step;b.classList.toggle('a',a);b.setAttribute('aria-pressed',a)})}
+function setStep(n){step=n;mark();shape();setTimeout(()=>{if(cur>=0)region()},650)}
+function go(n,at=0){n=max(0,min(slides.length-1,n));if(n===cur)return;const s=slides[n],k=s.classList.contains('n')?'n':s.classList.contains('b')?'b':'w';
+ slides.forEach((q,i)=>{q.classList.toggle('on',i===n);q.classList.toggle('bef',i<n);q.classList.toggle('aft',i>n);q.inert=i!==n});
+ if(k!==ground&&!calm&&cur>=0){const x=sx||W/2,y=sy||H/2;wipe={from:ground,x,y,r:0,m:Math.hypot(max(x,W-x),max(y,H-y))*1.03}}
+ const fwd=n>cur;ground=k;document.body.className=k;document.body.style.setProperty('--bar',GR[k]+'fd');document.body.style.background=GR[k];cur=n;s.scrollTop=0;age=0;hoverK=-1;step=at<0?SL[n].length-1:0;
+ yaw=fwd?-1.6:1.6;
+ mark();shape();count(s);if(n===14)cell(null);
+ $$('button',bar).forEach((b,i)=>{b.className=i===n?'c':i<n?'d':'';if(i===n)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});$('#pos').textContent=`${n+1} / ${slides.length}`;
+ try{history.replaceState(null,'','#slide-'+(n+1))}catch{}}
+const next=()=>step<SL[cur].length-1?setStep(step+1):go(cur+1),prev=()=>step>0?setStep(step-1):go(cur-1,-1);
+const map=on=>{$('#map').classList.toggle('on',on);$('#map').inert=!on;if(on)$('#mc').focus()};map(false);
+const full=()=>{const r=document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();r?.catch?.(()=>{})};
+addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;px=sx;py=sy;hold={x:sx,y:sy,free:e.target===cv,type:e.pointerType}},true);let hold=null;
+addEventListener('pointermove',e=>{if(hold&&hold.free)dy=(e.clientX-px)*.006;px=e.clientX;py=e.clientY});
+addEventListener('pointerup',e=>{if(!hold)return;const x=e.clientX-hold.x,y=e.clientY-hold.y;if(hold.type==='touch'){if(abs(x)>60&&abs(x)>abs(y)*1.6&&!$('#map').classList.contains('on'))x<0?next():prev();if(form!=='net')px=py=-999}
+ if(abs(x)+abs(y)<8&&hold.free&&!calm)burst=1;hold=null});
+addEventListener('pointercancel',e=>{if(hold&&hold.type==='touch'){px=py=-999}hold=null});document.addEventListener('pointerleave',()=>{px=py=-999});
+let tx=null;addEventListener('touchstart',e=>{tx=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){map(false);go(+b.dataset.go);return}const s=e.target.closest('button[data-step]');if(s)setStep(+s.dataset.step)});
+$$('#toc button').forEach(b=>{b.onmouseenter=b.onfocus=()=>{hoverK=+b.dataset.k;if(cur===1)shape()};b.onmouseleave=b.onblur=()=>{hoverK=-1;if(cur===1)shape()}});
+$('#uci').parentNode.addEventListener('pointermove',e=>{const r=$('#uci').getBoundingClientRect();$('#uci').style.transform=`perspective(900px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*8}deg)`});
+const step0=f=>()=>{sx=W/2;sy=H/2;f()};$('#nx').onclick=next;$('#pv').onclick=prev;$('#mp').onclick=()=>map(true);$('#mc').onclick=()=>map(false);$('#fs').onclick=full;$('#st').onclick=()=>style(sty+1,true);
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,on=$('#map').classList.contains('on');if(k==='Escape')return map(false);if(k==='o'||k==='O')return map(!on);if(on)return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.target.closest?.('button'))){e.preventDefault();step0(next)()}else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();step0(prev)()}else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);else if(k==='f'||k==='F')full();else if(k==='s'||k==='S')style(sty+1,true)});
+addEventListener('resize',size);const fromHash=()=>{const m=/^#slide-(\d+)$/.exec(location.hash);return m?m[1]-1:0};addEventListener('hashchange',()=>go(fromHash()));
+size();requestAnimationFrame(()=>{go(fromHash());Object.assign(V,VT);requestAnimationFrame(draw);make().catch(e=>console.error('3D unavailable',e))});document.fonts?.ready.then(()=>{if(cur>=0)shape()});
+}
+</script></body></html>
